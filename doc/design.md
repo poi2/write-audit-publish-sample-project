@@ -30,28 +30,28 @@
 
 ```mermaid
 graph TD
-    subgraph "ユーザー"
-        A[子ども]
-    end
-    subgraph "オンライン処理"
-        B[App API]
-        C[(DB: 申請イベント PostgreSQL)]
-        D[メッセージキュー Kafka]
-        E[監査プロセッサ Spark]
-        G[App Subscriber]
-    end
-    subgraph "分析基盤"
-        F[データレイク MinIO/Iceberg]
-    end
-    A -- "① 購入リクエスト (HTTP)" --> B
-    B -- "② 申請を記録 (INSERT)" --> C
-    C -- "Debezium (CDC)" --> D
-    E -- "③ 申請イベントを消費" --> D
-    E -- "④ ログを検証<br>(重複/予算チェック)" --> C
-    E -- "⑤ 検証結果を送信" --> D
-    G -- "⑥ 検証結果を購読" --> D
-    G -- "⑦ 検証結果を記録 (INSERT)" --> C
-    D -- "データ連携パイプライン" --> F
+  subgraph "ユーザー"
+    A[子ども]
+  end
+  subgraph "オンライン処理"
+    B[App API]
+    C[(DB: 申請イベント PostgreSQL)]
+    D[メッセージキュー Kafka]
+    E[監査プロセッサ Spark]
+    G[App Subscriber]
+  end
+  subgraph "分析基盤"
+    F[データレイク MinIO/Iceberg]
+  end
+  A -- "① 購入リクエスト (HTTP)" --> B
+  B -- "② 申請を記録 (INSERT)" --> C
+  C -- "Debezium (CDC)" --> D
+  E -- "③ 申請イベントを消費" --> D
+  E -- "④ ログを検証<br>(重複/予算チェック)" --> C
+  E -- "⑤ 検証結果を送信" --> D
+  G -- "⑥ 検証結果を購読" --> D
+  G -- "⑦ 検証結果を記録 (INSERT)" --> C
+  D -- "データ連携パイプライン" --> F
 ```
 
 ただし、App API (B) は実装せず、②のSQLを直接実行することで後続の処理を開始させる。
@@ -64,12 +64,12 @@ graph TD
 
 ```sql
 CREATE TABLE request_event (
-    event_id UUID PRIMARY KEY,
-    request_id UUID NOT NULL,
-    event_type VARCHAR(50) NOT NULL,
-    payload JSONB,
-    user_id UUID NOT NULL,
-    created_at TIMESTAMPTZ NOT NULL
+  event_id UUID PRIMARY KEY,
+  request_id UUID NOT NULL,
+  event_type VARCHAR(50) NOT NULL,
+  payload JSONB,
+  user_id UUID NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL
 );
 -- インデックス
 CREATE INDEX idx_request_event_request_id ON request_event (request_id);
@@ -81,7 +81,7 @@ CREATE INDEX idx_request_event_user_id ON request_event (user_id);
 ```sql
 INSERT INTO request_event (event_id, request_id, event_type, payload, user_id, created_at) VALUES
 ('11111111-1111-1111-1111-111111111111', 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb', 'REQUEST_CREATED',
-'{ "book_id": "978-4834000825", "book_title": "ぐりとぐら", "reason": "大きなかすてらが食べたいから" }',
+'{ "book_id": "eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee", "book_title": "ぐりとぐら", "reason": "大きなかすてらが食べたいから" }',
 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', '2025-09-01T01:16:00Z');
 ```
 
@@ -106,10 +106,10 @@ INSERT INTO request_event (event_id, request_id, event_type, payload, user_id, c
 
 ```sql
 CREATE TABLE "user" (
-    id UUID PRIMARY KEY,
-    nick_name VARCHAR(50) NOT NULL,
-    monthly_budget INTEGER NOT NULL,
-    date_of_birth DATE NOT NULL
+  id UUID PRIMARY KEY,
+  nick_name VARCHAR(50) NOT NULL,
+  monthly_budget INTEGER NOT NULL,
+  date_of_birth DATE NOT NULL
 );
 ```
 
@@ -121,15 +121,17 @@ CREATE TABLE "user" (
 
 ```
 CREATE TABLE book (
-    id UUID PRIMARY KEY,
-    title VARCHAR(255) NOT NULL,
-    target_age_from INTEGER NOT NULL,
-    target_age_to INTEGER NOT NULL
+  id UUID PRIMARY KEY,
+  title VARCHAR(255) NOT NULL,
+  target_age_from INTEGER NOT NULL,
+  target_age_to INTEGER NOT NULL,
+  price INTEGER NOT NULL
 );
 ```
 
 - id: request_eventテーブルのpayload内のbook_idと関連付けられます。
 - target_age_from / target_age_to: Sparkが「対象年齢チェック」で参照します。
+- price: Sparkが「お小遣い上限チェック」で参照します。
 
 ### Kafka 設計
 
@@ -164,7 +166,7 @@ Kafkaから申請イベントを受け取り、検証ロジック（Audit）を�
 2. 検証ロジック: 各イベントに対し、以下のチェックを順に実行します。
 
 - 重複チェック: 過去7日以内に同じユーザーから同じ本が承認されていないか。
-- お小遣い上限チェック: 今月の承認済み合計額が上限を超えないか。（bookテーブルにpriceカラムが存在する想定）
+- お小遣い上限チェック: 今月の承認済み合計額が上限を超えないか。
 - 対象年齢チェック: ユーザーの年齢が本の対象年齢範囲内か。
 - 申請理由チェック: ランダムに50%の確率で承認とする。
 
