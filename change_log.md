@@ -23,3 +23,15 @@
 - BitnameのSpark 3.5イメージでマスター/ワーカー構成
 - PostgreSQL 15で論理レプリケーション設定
 - MinIOをオブジェクトストレージとして構成
+
+### Sparkアプリケーションの実装（監査ロジック）
+- `spark-app/`: Java製Spark Streamingアプリケーション
+- 4つの検証ロジック: 重複チェック、予算チェック、年齢チェック、理由チェック
+- `AuditProcessor.java`: メインのストリーミング処理
+- `AuditService.java`: ビジネスロジックの実装
+
+**技術詳細:**
+- Spark Streaming + Kafka統合でリアルタイム処理
+- DebeziumのCDCメッセージ形式に対応
+- PostgreSQLへの直接接続でマスターデータ参照
+- Jackson使用でJSON処理とシリアライゼーション
