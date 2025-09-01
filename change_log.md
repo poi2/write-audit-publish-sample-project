@@ -47,3 +47,16 @@
 - DebeziumとSpark両方のメッセージ形式に対応
 - コネクションプールによる効率的なDB接続管理
 - グレースフルシャットダウンとエラーハンドリング
+
+### Kafka-MinIOデータ連携とテストデータ準備
+- `config/kafka-connect/s3-sink-connector.json`: S3互換ストレージへの連携設定
+- `sql/seed.sql`: マスターデータ（ユーザー、絵本情報）
+- `sql/trigger.sql`: 4つのテストシナリオ（正常、年齢不適合、予算超過、重複）
+- `README.md`: 完全な動作確認手順書
+
+**技術詳細:**
+- Kafka Connect with Confluent S3 Sink Connector
+- MinIOをS3互換ストレージとして使用
+- Parquet形式での効率的なデータ保存
+- 時系列パーティショニング（YYYY/MM/dd/HH）
+- 包括的な動作確認とトラブルシューティング手順
