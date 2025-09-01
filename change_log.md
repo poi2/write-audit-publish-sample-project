@@ -35,3 +35,15 @@
 - DebeziumのCDCメッセージ形式に対応
 - PostgreSQLへの直接接続でマスターデータ参照
 - Jackson使用でJSON処理とシリアライゼーション
+
+### App Subscriberの実装（結果書き込み）
+- `app-subscriber/`: TypeScript製Kafkaコンシューマーアプリケーション
+- KafkaJSを使用したリアルタイムメッセージ処理
+- `EventProcessor.ts`: ビジネスロジックとメッセージフィルタリング
+- `DatabaseManager.ts`: PostgreSQL接続プール管理
+
+**技術詳細:**
+- REQUEST_APPROVED/REQUEST_REJECTEDイベントのみを処理
+- DebeziumとSpark両方のメッセージ形式に対応
+- コネクションプールによる効率的なDB接続管理
+- グレースフルシャットダウンとエラーハンドリング
