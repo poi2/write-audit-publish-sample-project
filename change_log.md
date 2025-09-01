@@ -12,3 +12,14 @@
 - PostgreSQLでwal_level=logicalを設定してDebezium用のCDCを有効化
 - Debeziumコネクタでrequest_eventテーブルをrequest-eventsトピックにルーティング
 - 各サービス間の接続情報を環境変数で統一管理
+
+### Docker Compose環境の構築
+- `docker-compose.yml`: 全サービス（PostgreSQL, Kafka, Debezium, Spark, MinIO）の統合環境
+- `sql/init/`: PostgreSQL初期化スクリプト（テーブル作成、権限設定）
+- `scripts/setup-debezium.sh`: Debeziumコネクタ自動設定スクリプト
+
+**技術詳細:**
+- Confluentプラットフォーム（Kafka 7.4.0）を使用
+- BitnameのSpark 3.5イメージでマスター/ワーカー構成
+- PostgreSQL 15で論理レプリケーション設定
+- MinIOをオブジェクトストレージとして構成
