@@ -3,27 +3,27 @@ FROM node:18-alpine
 # 作業ディレクトリを設定
 WORKDIR /app
 
-# package.jsonとpackage-lock.jsonをコピー
-COPY package*.json ./
+# package.jsonをコピー
+COPY package.json ./
 
-# 依存関係をインストール
-RUN npm ci --only=production
+# 全ての依存関係をインストール（開発依存関係も含む）
+RUN npm install
 
 # TypeScript設定とソースコードをコピー
 COPY tsconfig.json ./
 COPY src/ ./src/
 
-# TypeScriptをインストールしてビルド
-RUN npm install -g typescript && npm run build
+# TypeScriptビルド
+RUN npm run build
 
-# 本番用の依存関係のみを残す
-RUN npm ci --only=production && npm cache clean --force
+# 不要なファイルをクリーンアップ
+RUN npm cache clean --force
 
 # 非rootユーザーを作成
 RUN addgroup -g 1001 -S nodejs && adduser -S appuser -u 1001
 
 # アプリケーションファイルの所有者を変更
-CHOWN appuser:nodejs /app
+RUN chown -R appuser:nodejs /app
 
 # 非rootユーザーに切り替え
 USER appuser

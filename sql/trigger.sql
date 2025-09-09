@@ -12,7 +12,7 @@ SELECT pg_sleep(2);
 -- 2. 対象年齢外により却下されるリクエスト（じろう、6歳、モチモチの木は8-12歳対象）
 INSERT INTO request_event (event_id, request_id, event_type, payload, user_id, created_at) VALUES
 ('22222222-2222-2222-2222-222222222222', 'req00002-0002-0002-0002-000000000002', 'REQUEST_CREATED',
-'{"book_id": "iiiiiiii-iiii-iiii-iiii-iiiiiiiiiiii", "book_title": "モチモチの木", "reason": "かっこいい絵が見たいから"}',
+'{"book_id": "99999999-9999-9999-9999-999999999999", "book_title": "モチモチの木", "reason": "かっこいい絵が見たいから"}',
 'cccccccc-cccc-cccc-cccc-cccccccccccc', NOW());
 
 -- 少し待機してから次のリクエスト
@@ -22,7 +22,7 @@ SELECT pg_sleep(2);
 -- まず最初の本を承認させる
 INSERT INTO request_event (event_id, request_id, event_type, payload, user_id, created_at) VALUES
 ('33333333-3333-3333-3333-333333333333', 'req00003-0003-0003-0003-000000000003', 'REQUEST_CREATED',
-'{"book_id": "hhhhhhhh-hhhh-hhhh-hhhh-hhhhhhhhhhhh", "book_title": "バムとケロのおかいもの", "reason": "バムとケロが好きだから"}',
+'{"book_id": "88888888-8888-8888-8888-888888888888", "book_title": "バムとケロのおかいもの", "reason": "バムとケロが好きだから"}',
 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb', NOW());
 
 -- 承認結果を手動で挿入（本来はSparkが処理）
@@ -36,7 +36,7 @@ SELECT pg_sleep(2);
 
 INSERT INTO request_event (event_id, request_id, event_type, payload, user_id, created_at) VALUES
 ('44444444-4444-4444-4444-444444444444', 'req00004-0004-0004-0004-000000000004', 'REQUEST_CREATED',
-'{"book_id": "jjjjjjjj-jjjj-jjjj-jjjj-jjjjjjjjjjjj", "book_title": "スイミー", "reason": "海の生き物が好きだから"}',
+'{"book_id": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaab", "book_title": "スイミー", "reason": "海の生き物が好きだから"}',
 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb', NOW());
 
 -- 少し待機してから次のリクエスト
